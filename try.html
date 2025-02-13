@@ -1,0 +1,272 @@
+<!-- public/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Result Sender</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      .progress-ring {
+        transform: rotate(-90deg);
+      }
+
+      .progress-ring-circle {
+        transition: stroke-dashoffset 0.35s;
+        transform: rotate(-90deg);
+        transform-origin: 50% 50%;
+      }
+      .loader {
+        border-top-color: transparent;
+        border-right-color: gray;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+      <h1 class="text-3xl font-bold text-center mb-8 text-gray-800">
+        Student Result Sender
+      </h1>
+
+      <!-- Email Configuration Section -->
+      <div id="emailConfig" class="bg-white rounded-lg shadow-md p-6 mb-8">
+        <h2 class="text-xl font-semibold mb-4">Email Configuration</h2>
+        <div id="configForm" class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700"
+              >Sender's Email</label
+            >
+            <input
+              type="email"
+              id="senderEmail"
+              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+              required
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700"
+              >App Password</label
+            >
+            <input
+              type="password"
+              id="appPassword"
+              class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+              required
+            />
+          </div>
+          <div class="flex justify-end space-x-4">
+            <button
+              id="saveConfig"
+              class="bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700"
+            >
+              Save Configuration
+            </button>
+          </div>
+        </div>
+        <button
+          id="editConfig"
+          class="hidden bg-gray-600 text-white px-4 py-2 rounded-md hover:bg-gray-700"
+        >
+          Edit Configuration
+        </button>
+        <div id="configStatus" class="hidden">
+          <p class="text-gray-700">
+            Sending emails from:
+            <span id="configuredEmail" class="font-semibold"></span>
+          </p>
+        </div>
+      </div>
+
+      <!-- File Upload Section -->
+      <div id="uploadSection" class="bg-white rounded-lg shadow-md p-6 mb-8">
+        <h2 class="text-xl font-semibold mb-4">Upload Excel File</h2>
+        <form id="uploadForm" class="space-y-4">
+          <div class="flex items-center justify-center w-full">
+            <label
+              class="flex flex-col items-center justify-center w-full h-32 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100"
+            >
+              <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                <svg
+                  class="w-8 h-8 mb-4 text-gray-500"
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
+                  />
+                </svg>
+                <p class="mb-2 text-sm text-gray-500">
+                  Click to upload or drag and drop
+                </p>
+                <p class="text-xs text-gray-500">Excel files only</p>
+              </div>
+              <input
+                id="fileInput"
+                type="file"
+                class="hidden"
+                accept=".xlsx,.xls"
+              />
+            </label>
+          </div>
+          <div class="flex justify-end">
+            <button
+              type="submit"
+              id="submitBtn"
+              class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700"
+              disabled
+            >
+              Send Results
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Progress Section -->
+      <div
+        id="progressSection"
+        class="hidden bg-white rounded-lg shadow-md p-6"
+      >
+        <h2 class="text-xl font-semibold mb-4">Sending Progress</h2>
+        <div id="progressList" class="space-y-4">
+          <!-- Progress items will be added here dynamically -->
+        </div>
+      </div>
+    </div>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const senderEmailInput = document.getElementById("senderEmail");
+        const appPasswordInput = document.getElementById("appPassword");
+        const saveConfigButton = document.getElementById("saveConfig");
+        const editConfigButton = document.getElementById("editConfig");
+        const configStatus = document.getElementById("configStatus");
+        const configuredEmailSpan = document.getElementById("configuredEmail");
+        const fileInput = document.getElementById("fileInput");
+        const submitButton = document.getElementById("submitBtn");
+        const progressSection = document.getElementById("progressSection");
+        const progressList = document.getElementById("progressList");
+    
+        let emailConfig = JSON.parse(localStorage.getItem("emailConfig"));
+    
+        function toggleConfigForm(showForm) {
+          document.getElementById("configForm").style.display = showForm
+            ? "block"
+            : "none";
+          configStatus.style.display = showForm ? "none" : "block";
+          editConfigButton.style.display = showForm ? "none" : "inline-block";
+          if (emailConfig) configuredEmailSpan.textContent = emailConfig.email;
+        }
+    
+        // Check email configuration on load
+        if (emailConfig) {
+          toggleConfigForm(false);
+          fileInput.disabled = false;
+        }
+    
+        saveConfigButton.addEventListener("click", async () => {
+          const email = senderEmailInput.value;
+          const password = appPasswordInput.value;
+    
+          if (!email || !password) {
+            alert("Please enter both email and app password.");
+            return;
+          }
+    
+          try {
+            const response = await fetch("/validate-email-config", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email, password }),
+            });
+    
+            const result = await response.json();
+            if (result.success) {
+              emailConfig = { email, password };
+              localStorage.setItem("emailConfig", JSON.stringify(emailConfig));
+              alert("Email configuration saved successfully.");
+              toggleConfigForm(false);
+              fileInput.disabled = false;
+            } else {
+              alert(result.error || "Failed to validate email configuration.");
+            }
+          } catch (error) {
+            console.error("Error validating email config:", error);
+            alert("Server error validating email.");
+          }
+        });
+    
+        editConfigButton.addEventListener("click", () => {
+          toggleConfigForm(true);
+          fileInput.disabled = true;
+        });
+    
+        fileInput.addEventListener("change", () => {
+          submitButton.disabled = !fileInput.files.length;
+        });
+    
+        document
+          .getElementById("uploadForm")
+          .addEventListener("submit", async (event) => {
+            event.preventDefault();
+            if (!fileInput.files.length) return;
+    
+            if (!emailConfig) {
+              alert("Please configure your email before uploading.");
+              return;
+            }
+    
+            const formData = new FormData();
+            formData.append("file", fileInput.files[0]);
+            formData.append("email", emailConfig.email); // Attach email from localStorage
+            formData.append("password", emailConfig.password); // Attach password from localStorage
+    
+            try {
+              const response = await fetch("/upload", {
+                method: "POST",
+                body: formData,
+              });
+    
+              const results = await response.json();
+    
+              progressSection.style.display = "block";
+              progressList.innerHTML = ""; // Clear previous progress
+    
+              if (Array.isArray(results)) {
+                results.forEach((result, index) => {
+                  const item = document.createElement("div");
+                  item.className = "flex items-center space-x-4";
+                  item.innerHTML = `
+                    <span>${index + 1}. ${result.name} (${result.email})</span>
+                    <span class="text-${
+                      result.status === "sent" ? "green" : "red"
+                    }-600">${result.status}</span>
+                  `;
+                  progressList.appendChild(item);
+                });
+              }
+            } catch (error) {
+              console.error("Error uploading file:", error);
+              alert("Failed to send results. Please try again.");
+            }
+          });
+      });
+    </script>
+  </body>
+</html>
