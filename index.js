@@ -139,6 +139,103 @@ app.post('/validate-email-config', async (req, res) => {
 });
 
 // Handle file upload
+// app.post('/upload', upload.single('file'), async (req, res) => {
+//   try {
+//     if (!req.file) {
+//       return res.status(400).json({ 
+//         success: false, 
+//         error: 'No file uploaded' 
+//       });
+//     }
+
+//     const workbook = xlsx.read(req.file.buffer, { type: 'buffer' });
+//     const sheetName = workbook.SheetNames[0];
+//     const students = xlsx.utils.sheet_to_json(workbook.Sheets[sheetName]);
+
+//     // Validate and transform student data
+//     const validatedStudents = students.map(student => {
+//       // Get all subject-related fields
+//       const subjectFields = Object.keys(student)
+//         .filter(key => key.toLowerCase().startsWith('subjectname'));
+      
+//       // Extract subject numbers from field names
+//       const subjectNumbers = [...new Set(subjectFields.map(field => 
+//         field.replace(/[^0-9]/g, '')
+//       ))];
+
+//       // Process subjects with all related attributes
+//       const subjects = subjectNumbers.map(num => {
+//         const subjectName = student[`subjectName${num}`] || '';
+//         const marks = student[`mark${num}`];
+//         const code = student[`subjectCode${num}`];
+//         const examDate = student[`subjectExamDate${num}`];
+
+//         // Only include subject if it has both a name and at least one other field
+//         if (subjectName && (marks || code || examDate)) {
+//           return {
+//             name: subjectName,
+//             marks: parseFloat(marks) || 0,
+//             code: code || 'N/A',
+//             examDate: examDate || null
+//           };
+//         }
+//         return null;
+//       })
+//       .filter(subject => subject !== null); // Remove null entries
+
+//       // Return transformed student object with all attributes
+//       return {
+//         name: student.Name || student.name,
+//         email: student.Email || student.email,
+//         rollNumber: student.RollNumber || student.rollNumber || 'N/A',
+//         collegeName: student.collegeName || student.CollegeName || 'N/A',
+//         programName: student.programName || student.ProgramName || 'N/A',
+//         examName: student.examName || student.ExamName || 'N/A',
+//         semester: student.semester || student.Semester || 'N/A',
+//         examMonth: student.examMonth || student.examMonth || 'N/A',
+//         examYear: student.examYear || student.examYear || 'N/A',
+//         departmentName: student.departmentName || student.DepartmentName || 'N/A',
+//         subjects
+//       };
+//     });
+
+//     // console.log("validatedStudents", validatedStudents)
+
+//     // Validate required fields and data format
+//     // const invalidStudents = validatedStudents.filter(student => {
+//     //   const hasRequiredFields = student.name && student.email && student.subjects.length > 0;
+//     //   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(student.email);
+//     //   const validSubjects = student.subjects.every(subject => 
+//     //     subject.name && 
+//     //     !isNaN(subject.marks) && 
+//     //     subject.marks >= 0 && 
+//     //     subject.marks <= 40
+//     //   );
+
+//     //   return !hasRequiredFields || !validEmail || !validSubjects;
+//     // });
+
+//     // if (invalidStudents.length > 0) {
+//     //   return res.status(400).json({
+//     //     success: false,
+//     //     error: 'Invalid student data found',
+//     //     invalidEntries: invalidStudents
+//     //   });
+//     // }
+
+//     res.json({
+//       success: true,
+//       data: validatedStudents
+//     });
+//   } catch (error) {
+//     console.error('Error processing file:', error);
+//     res.status(500).json({ 
+//       success: false, 
+//       error: error.message || 'Error processing Excel file'
+//     });
+//   }
+// });
+
 app.post('/upload', upload.single('file'), async (req, res) => {
   try {
     if (!req.file) {
@@ -156,32 +253,33 @@ app.post('/upload', upload.single('file'), async (req, res) => {
     const validatedStudents = students.map(student => {
       // Get all subject-related fields
       const subjectFields = Object.keys(student)
-        .filter(key => key.toLowerCase().startsWith('subjectname'));
+        .filter(key => key.toLowerCase().includes('subjectname'));
       
-      // Extract subject numbers from field names
-      const subjectNumbers = [...new Set(subjectFields.map(field => 
-        field.replace(/[^0-9]/g, '')
-      ))];
+      // Create an array to store subjects
+      const subjects = [];
+      
+      // Iterate through subject fields to extract subject numbers
+      subjectFields.forEach(field => {
+        // Extract number from the field name
+        const match = field.match(/\d+/);
+        if (match) {
+          const num = match[0];
+          const subjectName = student[`subjectName${num}`] || '';
+          const marks = student[`mark${num}`];
+          const code = student[`subjectCode${num}`];
+          const examDate = student[`subjectExamDate${num}`];
 
-      // Process subjects with all related attributes
-      const subjects = subjectNumbers.map(num => {
-        const subjectName = student[`subjectName${num}`] || '';
-        const marks = student[`mark${num}`];
-        const code = student[`subjectCode${num}`];
-        const examDate = student[`subjectExamDate${num}`];
-
-        // Only include subject if it has both a name and at least one other field
-        if (subjectName && (marks || code || examDate)) {
-          return {
-            name: subjectName,
-            marks: parseFloat(marks) || 0,
-            code: code || 'N/A',
-            examDate: examDate || null
-          };
+          // Only include subject if it has both a name and at least one other field
+          if (subjectName && (marks || code || examDate)) {
+            subjects.push({
+              name: subjectName,
+              marks: parseFloat(marks) || 0,
+              code: code || 'N/A',
+              examDate: examDate || null
+            });
+          }
         }
-        return null;
-      })
-      .filter(subject => subject !== null); // Remove null entries
+      });
 
       // Return transformed student object with all attributes
       return {
@@ -192,34 +290,12 @@ app.post('/upload', upload.single('file'), async (req, res) => {
         programName: student.programName || student.ProgramName || 'N/A',
         examName: student.examName || student.ExamName || 'N/A',
         semester: student.semester || student.Semester || 'N/A',
-        examMonth: student.examMonth || student.examMonth || 'N/A',
-        examYear: student.examYear || student.examYear || 'N/A',
+        examMonth: student.examMonth || student.ExamMonth || 'N/A',
+        examYear: student.examYear || student.ExamYear || 'N/A',
         departmentName: student.departmentName || student.DepartmentName || 'N/A',
         subjects
       };
     });
-
-    // Validate required fields and data format
-    const invalidStudents = validatedStudents.filter(student => {
-      const hasRequiredFields = student.name && student.email && student.subjects.length > 0;
-      const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(student.email);
-      const validSubjects = student.subjects.every(subject => 
-        subject.name && 
-        !isNaN(subject.marks) && 
-        subject.marks >= 0 && 
-        subject.marks <= 40
-      );
-
-      return !hasRequiredFields || !validEmail || !validSubjects;
-    });
-
-    if (invalidStudents.length > 0) {
-      return res.status(400).json({
-        success: false,
-        error: 'Invalid student data found',
-        invalidEntries: invalidStudents
-      });
-    }
 
     res.json({
       success: true,
@@ -396,7 +472,7 @@ const emailOptions = {
       cid: 'spce_logo' 
     },
     {
-      filename: 'SPu_logo.png',
+      filename: 'SPU_logo.png',
       path: './public/logo/SPU_logo.png',
       cid: 'spu_logo'
     }
