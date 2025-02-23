@@ -324,25 +324,6 @@
         <h2 class="text-2xl font-semibold mb-6 text-gray-800">
           Sending Progress
         </h2>
-        <!-- <div id="overallProgress" class="mb-6 hidden">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-sm font-medium text-gray-700"
-              >Overall Progress</span
-            >
-            <span
-              id="progressPercent"
-              class="text-sm font-medium text-indigo-600"
-              >0%</span
-            >
-          </div>
-          <div class="w-full bg-gray-200 rounded-full h-2.5">
-            <div
-              id="progressBar"
-              class="bg-indigo-600 h-2.5 rounded-full transition-all duration-300"
-              style="width: 0%"
-            ></div>
-          </div>
-        </div> -->
         <div id="progressList" class="space-y-4">
           <!-- Progress items will be added here dynamically -->
         </div>
@@ -446,17 +427,19 @@
         // };
 
         function createProgressItem(student) {
-  // Safely get student email or fallback to a unique identifier
-  const email = student?.email || `student-${Date.now()}`;
-  
-  const li = document.createElement("li");
-  li.className = "mb-4 last:mb-0";
-  li.setAttribute("data-email", email);
-  
-  li.innerHTML = `
+          // Safely get student email or fallback to a unique identifier
+          const email = student?.email || `student-${Date.now()}`;
+
+          const li = document.createElement("li");
+          li.className = "mb-4 last:mb-0";
+          li.setAttribute("data-email", email);
+
+          li.innerHTML = `
     <div class="flex items-center">
       <div class="flex-1">
-        <h3 class="text-sm font-medium">${student?.name || 'Unknown Student'}</h3>
+        <h3 class="text-sm font-medium">${
+          student?.name || "Unknown Student"
+        }</h3>
         <p class="text-sm text-gray-500">${email}</p>
       </div>
       <div class="ml-4 flex-shrink-0">
@@ -477,62 +460,62 @@
     </div>
     <div class="error-message mt-1 text-sm text-red-500 hidden"></div>
   `;
-  
-  return li;
-}
 
-function updateProgressItem(email, status, errorMessage = '') {
-  const item = document.querySelector(`li[data-email="${email}"]`);
-  if (!item) return;
+          return li;
+        }
 
-  const statusText = item.querySelector('.status-text');
-  const spinner = item.querySelector('.spinner');
-  const successIcon = item.querySelector('.success-icon');
-  const errorIcon = item.querySelector('.error-icon');
-  const errorMessageElement = item.querySelector('.error-message');
+        function updateProgressItem(email, status, errorMessage = "") {
+          const item = document.querySelector(`li[data-email="${email}"]`);
+          if (!item) return;
 
-  // Hide all indicators first
-  spinner.classList.add('hidden');
-  successIcon.classList.add('hidden');
-  errorIcon.classList.add('hidden');
-  errorMessageElement.classList.add('hidden');
+          const statusText = item.querySelector(".status-text");
+          const spinner = item.querySelector(".spinner");
+          const successIcon = item.querySelector(".success-icon");
+          const errorIcon = item.querySelector(".error-icon");
+          const errorMessageElement = item.querySelector(".error-message");
 
-  switch (status) {
-    case 'sending':
-      statusText.textContent = 'Sending...';
-      statusText.className = 'status-text text-sm text-blue-500';
-      spinner.classList.remove('hidden');
-      break;
-    case 'success':
-      statusText.textContent = 'Sent';
-      statusText.className = 'status-text text-sm text-green-500';
-      successIcon.classList.remove('hidden');
-      break;
-    case 'error':
-      statusText.textContent = 'Failed';
-      statusText.className = 'status-text text-sm text-red-500';
-      errorIcon.classList.remove('hidden');
-      if (errorMessage) {
-        errorMessageElement.textContent = errorMessage;
-        errorMessageElement.classList.remove('hidden');
-      }
-      break;
-  }
-}
+          // Hide all indicators first
+          spinner.classList.add("hidden");
+          successIcon.classList.add("hidden");
+          errorIcon.classList.add("hidden");
+          errorMessageElement.classList.add("hidden");
 
-// Function to update the overall progress bar
-function updateProgressBar(completed, total) {
-  const percentage = (completed / total) * 100;
-  const progressBar = document.querySelector('.progress-bar');
-  const progressText = document.querySelector('.progress-text');
-  
-  if (progressBar) {
-    progressBar.style.width = `${percentage}%`;
-  }
-  if (progressText) {
-    progressText.textContent = `${completed} of ${total} completed`;
-  }
-}
+          switch (status) {
+            case "sending":
+              statusText.textContent = "Sending...";
+              statusText.className = "status-text text-sm text-blue-500";
+              spinner.classList.remove("hidden");
+              break;
+            case "success":
+              statusText.textContent = "Sent";
+              statusText.className = "status-text text-sm text-green-500";
+              successIcon.classList.remove("hidden");
+              break;
+            case "error":
+              statusText.textContent = "Failed";
+              statusText.className = "status-text text-sm text-red-500";
+              errorIcon.classList.remove("hidden");
+              if (errorMessage) {
+                errorMessageElement.textContent = errorMessage;
+                errorMessageElement.classList.remove("hidden");
+              }
+              break;
+          }
+        }
+
+        // Function to update the overall progress bar
+        function updateProgressBar(completed, total) {
+          const percentage = (completed / total) * 100;
+          const progressBar = document.querySelector(".progress-bar");
+          const progressText = document.querySelector(".progress-text");
+
+          if (progressBar) {
+            progressBar.style.width = `${percentage}%`;
+          }
+          if (progressText) {
+            progressText.textContent = `${completed} of ${total} completed`;
+          }
+        }
 
         // Event Listeners
         senderEmailInput.addEventListener("input", () => {
@@ -648,166 +631,98 @@ function updateProgressBar(completed, total) {
           submitButton.disabled = true;
         });
 
-        // document
-        //   .getElementById("uploadForm")
-        //   .addEventListener("submit", async (event) => {
-        //     event.preventDefault();
-        //     if (!currentFile || !emailConfig) return;
+        document
+          .getElementById("uploadForm")
+          .addEventListener("submit", async (event) => {
+            event.preventDefault();
+            if (!currentFile || !emailConfig) return;
 
-        //     submitButton.disabled = true;
-        //     fileInput.disabled = true;
-        //     removeFile.disabled = true;
-        //     submitSpinner.classList.remove("hidden");
-        //     progressSection.classList.remove("hidden");
-        //     progressList.innerHTML = "";
-        //     overallProgress.classList.remove("hidden");
+            submitButton.disabled = true;
+            fileInput.disabled = true;
+            removeFile.disabled = true;
+            submitSpinner.classList.remove("hidden");
+            progressSection.classList.remove("hidden");
+            progressList.innerHTML = "";
+            // overallProgress.classList.remove("hidden");
 
-        //     const formData = new FormData();
-        //     formData.append("file", currentFile);
-        //     formData.append("email", emailConfig.email);
-        //     formData.append("password", emailConfig.password);
+            const formData = new FormData();
+            formData.append("file", currentFile);
+            formData.append("email", emailConfig.email);
+            formData.append("password", emailConfig.password);
 
-        //     try {
-        //       const response = await fetch("/upload", {
-        //         method: "POST",
-        //         body: formData,
-        //       });
+            try {
+              const response = await fetch("/upload", {
+                method: "POST",
+                body: formData,
+              });
 
-        //       const students = await response.json();
+              const result = await response.json();
 
-        //       if (!Array.isArray(students)) {
-        //         throw new Error("Invalid response from server");
-        //       }
+              if (!result.success) {
+                throw new Error(result.error || "Upload failed");
+              }
 
-        //       // Create progress items for all students
-        //       students.forEach((student) => {
-        //         progressList.appendChild(createProgressItem(student));
-        //       });
+              const students = result.data;
 
-        //       // Process each student
-        //       let completed = 0;
-        //       for (const student of students) {
-        //         updateProgressItem(student.email, "sending");
+              if (!Array.isArray(students)) {
+                throw new Error("Invalid response format");
+              }
 
-        //         try {
-        //           const sendResponse = await fetch("/send-result", {
-        //             method: "POST",
-        //             headers: { "Content-Type": "application/json" },
-        //             body: JSON.stringify({
-        //               student,
-        //               senderEmail: emailConfig.email,
-        //               senderPassword: emailConfig.password,
-        //             }),
-        //           });
+              // Create progress items for all students
+              students.forEach((student) => {
+                progressList.appendChild(createProgressItem(student));
+              });
 
-        //           const result = await sendResponse.json();
+              // Process each student
+              let completed = 0;
+              for (const student of students) {
+                updateProgressItem(student.email, "sending");
 
-        //           if (result.success) {
-        //             updateProgressItem(student.email, "success");
-        //           } else {
-        //             updateProgressItem(student.email, "error", result.error);
-        //           }
-        //         } catch (error) {
-        //           updateProgressItem(student.email, "error", "Network error");
-        //         }
+                try {
+                  const sendResponse = await fetch("/send-result", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      student,
+                      senderEmail: emailConfig.email,
+                      senderPassword: emailConfig.password,
+                    }),
+                  });
 
-        //         completed++;
-        //         updateProgressBar(completed, students.length);
-        //       }
-        //     } catch (error) {
-        //       console.log("Error processing file:", error);
-        //       alert(
-        //         "An error occurred while processing the file. Please try again."
-        //       );
-        //     } finally {
-        //       submitButton.disabled = false;
-        //       fileInput.disabled = false;
-        //       removeFile.disabled = false;
-        //       submitSpinner.classList.add("hidden");
-        //     }
-        //   });
+                  const sendResult = await sendResponse.json();
 
-        document.getElementById("uploadForm").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  if (!currentFile || !emailConfig) return;
+                  if (sendResult.success) {
+                    updateProgressItem(student.email, "success");
+                  } else {
+                    updateProgressItem(
+                      student.email,
+                      "error",
+                      sendResult.error
+                    );
+                  }
+                } catch (error) {
+                  console.error("Error sending email:", error);
+                  updateProgressItem(student.email, "error", "Network error");
+                }
 
-  submitButton.disabled = true;
-  fileInput.disabled = true;
-  removeFile.disabled = true;
-  submitSpinner.classList.remove("hidden");
-  progressSection.classList.remove("hidden");
-  progressList.innerHTML = "";
-  // overallProgress.classList.remove("hidden");
-
-  const formData = new FormData();
-  formData.append("file", currentFile);
-  formData.append("email", emailConfig.email);
-  formData.append("password", emailConfig.password);
-
-  try {
-    const response = await fetch("/upload", {
-      method: "POST",
-      body: formData,
-    });
-
-    const result = await response.json();
-
-    if (!result.success) {
-      throw new Error(result.error || "Upload failed");
-    }
-
-    const students = result.data;
-
-    if (!Array.isArray(students)) {
-      throw new Error("Invalid response format");
-    }
-
-    // Create progress items for all students
-    students.forEach((student) => {
-      progressList.appendChild(createProgressItem(student));
-    });
-
-    // Process each student
-    let completed = 0;
-    for (const student of students) {
-      updateProgressItem(student.email, "sending");
-
-      try {
-        const sendResponse = await fetch("/send-result", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            student,
-            senderEmail: emailConfig.email,
-            senderPassword: emailConfig.password,
-          }),
-        });
-
-        const sendResult = await sendResponse.json();
-
-        if (sendResult.success) {
-          updateProgressItem(student.email, "success");
-        } else {
-          updateProgressItem(student.email, "error", sendResult.error);
-        }
-      } catch (error) {
-        console.error("Error sending email:", error);
-        updateProgressItem(student.email, "error", "Network error");
-      }
-
-      completed++;
-      updateProgressBar(completed, students.length);
-    }
-  } catch (error) {
-    console.error("Error processing file:", error);
-    alert(`Error: ${error.message || "An error occurred while processing the file. Please try again."}`);
-  } finally {
-    submitButton.disabled = false;
-    fileInput.disabled = false;
-    removeFile.disabled = false;
-    submitSpinner.classList.add("hidden");
-  }
-});
+                completed++;
+                updateProgressBar(completed, students.length);
+              }
+            } catch (error) {
+              console.error("Error processing file:", error);
+              alert(
+                `Error: ${
+                  error.message ||
+                  "An error occurred while processing the file. Please try again."
+                }`
+              );
+            } finally {
+              submitButton.disabled = false;
+              fileInput.disabled = false;
+              removeFile.disabled = false;
+              submitSpinner.classList.add("hidden");
+            }
+          });
 
         // Initialize
         if (emailConfig) {
