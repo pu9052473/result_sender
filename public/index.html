@@ -83,9 +83,30 @@
   </head>
   <body class="bg-gray-50 min-h-screen">
     <div class="container mx-auto px-4 py-8 max-w-4xl">
-      <h1 class="text-4xl font-bold text-center mb-8 text-indigo-900">
-        Student Result Sender
-      </h1>
+      <div class="flex flex-col sm:flex-row justify-between items-center mb-8 gap-4">
+        <h1 class="text-3xl sm:text-4xl font-bold text-indigo-900">
+          Student Result Sender
+        </h1>
+        <button
+          id="downloadTemplate"
+          class="bg-indigo-600 text-white px-4 sm:px-6 py-2 rounded-lg hover:bg-indigo-700 transform hover:scale-105 transition-all duration-200 flex items-center space-x-2 text-sm sm:text-base"
+        >
+          <svg
+            class="w-5 h-5"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+            />
+          </svg>
+          <span>Download Template</span>
+        </button>
+      </div>
 
       <!-- Email Configuration Section -->
       <div
@@ -349,6 +370,7 @@
         const fileDetails = document.getElementById("fileDetails");
         const fileName = document.getElementById("fileName");
         const removeFile = document.getElementById("removeFile");
+        const downloadTemplateBtn = document.getElementById("downloadTemplate");
         // const overallProgress = document.getElementById("overallProgress");
         const progressBar = document.getElementById("progressBar");
         const progressPercent = document.getElementById("progressPercent");
@@ -359,6 +381,38 @@
           appPasswordInput.value = emailConfig.password;
         }
         let currentFile = null;
+
+        // Download template button handler
+        downloadTemplateBtn.addEventListener("click", async () => {
+          try {
+            const response = await fetch("/download-template");
+            
+            if (!response.ok) {
+              throw new Error("Failed to download template");
+            }
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = "student-result-template.xlsx";
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+
+            // Show success notification
+            const notification = document.createElement("div");
+            notification.className =
+              "fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg fade-in z-50";
+            notification.textContent = "Template downloaded successfully";
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+          } catch (error) {
+            console.error("Error downloading template:", error);
+            alert("Failed to download template. Please try again.");
+          }
+        });
 
         // Toggle password visibility
         togglePassword.addEventListener("click", () => {
@@ -371,9 +425,6 @@
         // Validation functions
         const validateEmail = (email) => {
           if (!email) return "Email is required";
-          if (!email.match(/^[^\s@]+@gmail\.com$/)) {
-            return "Please enter a valid Gmail address";
-          }
           return null;
         };
 

@@ -4,6 +4,7 @@ const nodemailer = require('nodemailer');
 const xlsx = require('xlsx');
 const backoff = require('exponential-backoff');
 require('dotenv').config();
+const path = require('path');
 
 const app = express();
 const upload = multer({ storage: multer.memoryStorage() });
@@ -110,16 +111,14 @@ async function sendEmailWithRetry(mailOptions, retries = 3) {
   );
 }
 
+app.get('/download-template', (req, res) => {
+  const filePath = path.join(__dirname, 'public', 'excel', 'student-result-template.xlsx');
+  res.download(filePath);
+});
+
 // Validate email configuration
 app.post('/validate-email-config', async (req, res) => {
   const { email, password } = req.body;
-
-  if (!email.endsWith('@gmail.com')) {
-    return res.status(400).json({
-      success: false,
-      error: 'Only Gmail accounts are supported'
-    });
-  }
   
   try {
     const result = await getEmailTransporter(email, password);
